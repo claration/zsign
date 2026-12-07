@@ -181,7 +181,11 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 	jvCodeRes["files2"] = jvalue(jvalue::E_OBJECT);
 
 	for (string strKey : setFiles) {
-		if (m_bRemoveProvision && strKey == "embedded.mobileprovision") {
+		// In this package the flag means "embed the profile" (see SignFolder, which writes
+		// embedded.mobileprovision only when it is true): strip it only when not embedding.
+		// Checking `m_bRemoveProvision` here deleted the profile right after writing it,
+		// and iOS then rejected every app with 0xe8008015.
+		if (!m_bRemoveProvision && strKey == "embedded.mobileprovision") {
 			string strProvFile = strFolder + "/embedded.mobileprovision";
 			remove(strProvFile.c_str());
 			ZLog::Print(">>> Removed embedded.mobileprovision\n");
